@@ -29,6 +29,10 @@ NEGATIVE_WORDS = {
     "alert",
 }
 
+@router.get("/ping")
+def ping():
+    return {"status": "alive", "message": "Backend is awake!"}
+
 
 @router.post("/sentiment", response_model=SentimentResponse)
 def sentiment(payload: SentimentRequest) -> SentimentResponse:
