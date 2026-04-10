@@ -1,0 +1,16 @@
+<svg width="720" height="860" viewBox="0 0 720 860" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="860" rx="40" fill="#111214"/>
+  <rect x="32" y="32" width="656" height="796" rx="28" fill="url(#paint0_radial)"/>
+  <circle cx="360" cy="290" r="118" fill="#1B1C20" stroke="#2C2E34" stroke-width="2"/>
+  <path d="M360 422C254.514 422 169 507.514 169 613V642C169 654.15 178.85 664 191 664H529C541.15 664 551 654.15 551 642V613C551 507.514 465.486 422 360 422Z" fill="#1B1C20" stroke="#2C2E34" stroke-width="2"/>
+  <rect x="98" y="704" width="524" height="56" rx="28" fill="#15171A" stroke="#2C2E34" stroke-width="2"/>
+  <text x="360" y="738" text-anchor="middle" fill="#F3F4F6" font-family="Arial, sans-serif" font-size="24" letter-spacing="4">ADD PHOTO HERE</text>
+  <text x="360" y="98" text-anchor="middle" fill="#FF8F42" font-family="Arial, sans-serif" font-size="18" letter-spacing="8">ASHISH</text>
+  <defs>
+    <radialGradient id="paint0_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(360 120) rotate(90) scale(680 600)">
+      <stop stop-color="#23160E"/>
+      <stop offset="0.45" stop-color="#141518"/>
+      <stop offset="1" stop-color="#0B0C0D"/>
+    </radialGradient>
+  </defs>
+</svg>
