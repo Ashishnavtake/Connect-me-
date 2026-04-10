@@ -3,7 +3,7 @@ name: Keep Render Backend Awake
 on:
   schedule:
     # Runs every 14 minutes to beat the 15-minute sleep timer
-    - cron: '*/14 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch: # Allows you to trigger it manually from the Actions tab
 
 jobs:
