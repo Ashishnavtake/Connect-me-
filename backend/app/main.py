@@ -21,4 +21,9 @@ def health() -> dict[str, str]:
     return {"status": "healthy", "environment": settings.app_env}
 
 
+@app.get("/ping")
+def ping() -> dict[str, str]:
+    return {"status": "awake"}
+
+
 app.include_router(router, prefix="/api/v1")

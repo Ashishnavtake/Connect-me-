@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { LoaderCircle, RadioTower, Sparkles } from "lucide-react";
+import { AlertCircle, LoaderCircle, RadioTower, RefreshCw, Sparkles } from "lucide-react";
 
 const fetcher = async (url: string) => {
   const response = await fetch(url);
@@ -19,6 +19,9 @@ const examples = [
 
 export function PlaygroundCard() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+  const [backendState, setBackendState] = useState<"connecting" | "connected" | "timed_out">(
+    "connecting"
+  );
   const { data, error, isLoading } = useSWR(`${apiUrl}/health`, fetcher, {
     revalidateOnFocus: false
   });
@@ -29,6 +32,39 @@ export function PlaygroundCard() {
     summary: string;
   }>(null);
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      if (mounted) {
+        setBackendState("timed_out");
+      }
+    }, 2200);
+
+    fetch(`${apiUrl}/ping`, {
+      signal: controller.signal,
+      cache: "no-store"
+    })
+      .then(() => {
+        if (mounted) {
+          window.clearTimeout(timer);
+          setBackendState("connected");
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          window.clearTimeout(timer);
+          setBackendState("timed_out");
+        }
+      });
+
+    return () => {
+      mounted = false;
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [apiUrl]);
 
   const runAnalysis = async () => {
     setPending(true);
@@ -65,6 +101,27 @@ export function PlaygroundCard() {
     <div className="panel relative overflow-hidden rounded-[32px] border border-white/10 p-6 md:p-8">
       <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-accent/10 to-transparent" />
       <div className="relative space-y-6">
+        {backendState !== "connected" ? (
+          <div
+            className={`rounded-[22px] border px-4 py-3 text-sm ${
+              backendState === "connecting"
+                ? "border-accent/20 bg-accent/10 text-accent"
+                : "border-amber-400/20 bg-amber-400/10 text-amber-200"
+            }`}
+          >
+            {backendState === "connecting" ? (
+              <span className="inline-flex items-center gap-2">
+                <LoaderCircle className="h-4 w-4 animate-spin" />
+                Igniting the server engines. Render may take a few seconds to wake up.
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-2">
+                <AlertCircle className="h-4 w-4" />
+                Backend is waking up from a free-tier nap. Hang tight for 20-30 seconds.
+              </span>
+            )}
+          </div>
+        ) : null}
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-[0.35em] text-accent">Live AI Playground</p>
@@ -122,6 +179,16 @@ export function PlaygroundCard() {
           {pending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           Run analysis
         </button>
+        {backendState === "timed_out" ? (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 px-5 py-3 text-sm text-white transition hover:border-accent hover:text-accent"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Retry connection
+          </button>
+        ) : null}
         <div className="rounded-[28px] border border-white/10 bg-black/20 p-5">
           {!result ? (
             <div className="space-y-3 text-sm text-zinc-400">

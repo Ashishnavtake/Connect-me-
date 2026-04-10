@@ -1,7 +1,69 @@
+"use client";
+
+import { FormEvent, useState } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
 import { profile } from "@/data/content";
 
 export function ContactSection() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    company: "",
+    message: ""
+  });
+  const [status, setStatus] = useState<{
+    type: "idle" | "success" | "error";
+    message: string;
+  }>({
+    type: "idle",
+    message: ""
+  });
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setStatus({ type: "idle", message: "" });
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(form)
+      });
+
+      const payload = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Something went wrong.");
+      }
+
+      setForm({
+        name: "",
+        email: "",
+        company: "",
+        message: ""
+      });
+      setStatus({
+        type: "success",
+        message:
+          "Conversation sent successfully. Your message was submitted and should now appear in the Supabase contact_leads table."
+      });
+    } catch (error) {
+      setStatus({
+        type: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to send the message. Please try again."
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section id="contact" className="mx-auto w-full max-w-7xl px-6 py-24 md:px-10">
       <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
@@ -46,31 +108,61 @@ export function ContactSection() {
             </div>
           </div>
         </div>
-        <form className="panel grid gap-4 rounded-[34px] p-6 md:grid-cols-2 md:p-8">
+        <form
+          onSubmit={handleSubmit}
+          className="panel grid gap-4 rounded-[34px] p-6 md:grid-cols-2 md:p-8"
+        >
+          {status.type !== "idle" ? (
+            <div
+              className={`rounded-[20px] border px-4 py-4 text-sm md:col-span-2 ${
+                status.type === "success"
+                  ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-200"
+                  : "border-red-400/20 bg-red-400/10 text-red-200"
+              }`}
+            >
+              {status.message}
+            </div>
+          ) : null}
           <input
             type="text"
+            value={form.name}
+            onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
             placeholder="Name"
+            required
             className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-4 text-sm text-white outline-none transition focus:border-accent"
           />
           <input
             type="email"
+            value={form.email}
+            onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
             placeholder="Email"
+            required
             className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-4 text-sm text-white outline-none transition focus:border-accent"
           />
           <input
             type="text"
+            value={form.company}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, company: event.target.value }))
+            }
             placeholder="Company / Role"
             className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-4 text-sm text-white outline-none transition focus:border-accent md:col-span-2"
           />
           <textarea
+            value={form.message}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, message: event.target.value }))
+            }
             placeholder="Tell me about the product, model, or experience you want to build."
+            required
             className="min-h-40 rounded-[20px] border border-white/10 bg-white/5 px-4 py-4 text-sm text-white outline-none transition focus:border-accent md:col-span-2"
           />
           <button
             type="submit"
-            className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-ink transition hover:brightness-110 md:col-span-2 md:w-fit"
+            disabled={submitting}
+            className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70 md:col-span-2 md:w-fit"
           >
-            Start the conversation
+            {submitting ? "Sending..." : "Start the conversation"}
           </button>
         </form>
       </div>
