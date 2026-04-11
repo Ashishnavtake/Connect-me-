@@ -2,9 +2,8 @@ name: Keep Render Backend Awake
 
 on:
   schedule:
-    # Runs every 14 minutes to beat the 15-minute sleep timer
     - cron: '*/10 * * * *'
-  workflow_dispatch: # Allows you to trigger it manually from the Actions tab
+  workflow_dispatch:
 
 jobs:
   ping:
@@ -12,4 +11,4 @@ jobs:
     steps:
       - name: Send Wake-up Request
         run: |
-          curl -s https://connect-me-.onrender.com/ping
+          curl -s https://connect-me-xjiv.onrender.com/ping
