@@ -12,4 +12,4 @@ jobs:
     steps:
       - name: Send Wake-up Request
         run: |
-          curl -I https://connect-me-xjiv.onrender.com/ping
+          curl -s https://connect-me-.onrender.com/ping
